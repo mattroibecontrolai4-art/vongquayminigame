@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Vòng quay may mắn</title>
+  <style>
+    body {
+      font-family: sans-serif;
+      text-align: center;
+      background: #f9f9f9;
+      padding: 40px;
+    }
+
+    .wheel-container {
+      position: relative;
+      width: 400px;
+      height: 400px;
+      margin: 0 auto;
+    }
+
+    .wheel {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      border: 10px solid #f39c12;
+      position: relative;
+      overflow: hidden;
+      transition: transform 5s cubic-bezier(0.33, 1, 0.68, 1);
+    }
+
+    .wheel:before {
+      content: "";
+      position: absolute;
+      top: -10px;
+      left: 50%;
+      transform: translateX(-50%);
+      border: 20px solid transparent;
+      border-bottom-color: red;
+      z-index: 3;
+    }
+
+    .segment {
+      width: 50%;
+      height: 50%;
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform-origin: 0% 0%;
+      border: 1px solid #e67e22;
+      text-align: left;
+      padding-left: 10px;
+      color: #333;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+    }
+
+    .spin-button {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      z-index: 4;
+      padding: 15px 25px;
+      font-size: 18px;
+      background: #e74c3c;
+      color: white;
+      border: none;
+      border-radius: 50%;
+      cursor: pointer;
+    }
+
+    .input-section {
+      margin-bottom: 20px;
+    }
+
+    input {
+      padding: 10px;
+      font-size: 16px;
+      width: 200px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+    }
+
+    .result {
+      margin-top: 20px;
+      font-size: 20px;
+      font-weight: bold;
+    }
+
+    .error {
+      color: red;
+      margin-top: 10px;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>🎉 Vòng quay may mắn 🎉</h1>
+
+  <div class="input-section">
+    <input type="text" id="codeInput" placeholder="Nhập mã quay (VD: QUAY123)">
+    <div class="error" id="errorMsg"></div>
+  </div>
+
+  <div class="wheel-container">
+    <div class="wheel" id="wheel">
+      <!-- 6 Segments -->
+      <div class="segment" style="transform: rotate(0deg) rotate(60deg); background: #f1c40f;">🎁 200K</div>
+      <div class="segment" style="transform: rotate(60deg) rotate(60deg); background: #ecf0f1;">❌ Chúc may mắn</div>
+      <div class="segment" style="transform: rotate(120deg) rotate(60deg); background: #2ecc71;">🎁 500K</div>
+      <div class="segment" style="transform: rotate(180deg) rotate(60deg); background: #ecf0f1;">❌ Chúc may mắn</div>
+      <div class="segment" style="transform: rotate(240deg) rotate(60deg); background: #3498db;">🎁 1 triệu</div>
+      <div class="segment" style="transform: rotate(300deg) rotate(60deg); background: #ecf0f1;">❌ Chúc may mắn</div>
+    </div>
+
+    <button class="spin-button" onclick="spin()">QUAY</button>
+  </div>
+
+  <div class="result" id="result"></div>
+
+  <script>
+    let spinning = false;
+    const VALID_CODE = "QUAY123";
+    let codeUsed = false;
+
+    const segmentMap = {
+      0: "🎁 Bạn trúng 200K!",
+      2: "🎁 Bạn trúng 500K!",
+      4: "🎁 Bạn trúng 1 triệu!"
+    };
+
+    function getPrizeIndex() {
+      const rand = Math.random();
+      if (rand < 0.90) return 0; // 90% 200K
+      else if (rand < 0.95) return 2; // 5% 500K
+      else return 4; // 5% 1 triệu
+    }
+
+    function spin() {
+      const input = document.getElementById("codeInput").value.trim();
+      const error = document.getElementById("errorMsg");
+      const result = document.getElementById("result");
+
+      if (spinning) return;
+
+      if (input !== VALID_CODE) {
+        error.innerText = "❌ Mã không đúng!";
+        return;
+      }
+
+      if (codeUsed) {
+        error.innerText = "⚠️ Mã này đã được sử dụng!";
+        return;
+      }
+
+      error.innerText = "";
+      result.innerText = "";
+      codeUsed = true;
+      spinning = true;
+
+      const wheel = document.getElementById("wheel");
+      const prizeIndex = getPrizeIndex();
+      const segmentAngle = 60;
+      const randomOffset = Math.floor(Math.random() * 30) - 15;
+      const rotateDeg = 360 * 5 + (prizeIndex * segmentAngle) + segmentAngle / 2 + randomOffset;
+
+      wheel.style.transition = "transform 5s cubic-bezier(0.33, 1, 0.68, 1)";
+      wheel.style.transform = `rotate(${rotateDeg}deg)`;
+
+      setTimeout(() => {
+        spinning = false;
+        result.innerText = segmentMap[prizeIndex];
+      }, 5200);
+    }
+  </script>
+
+</body>
+</html>
